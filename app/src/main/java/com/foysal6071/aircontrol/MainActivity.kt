@@ -102,6 +102,8 @@ class MainActivity : AppCompatActivity() {
             .setMessage("Only one tracking mode runs at a time.")
             .setSingleChoiceItems(arrayOf("Hand Control", "Eye Control"), if (current == MODE_EYE) 1 else 0) { dialog, which ->
                 prefs.edit().putString(KEY_CONTROL_MODE, if (which == 1) MODE_EYE else MODE_HAND).apply()
+                stopService(Intent(this, CameraGestureService::class.java))
+                stopService(Intent(this, EyeControlService::class.java))
                 updateStatus()
                 dialog.dismiss()
             }
