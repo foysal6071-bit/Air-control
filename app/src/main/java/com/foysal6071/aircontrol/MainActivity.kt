@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -29,11 +28,6 @@ class MainActivity : AppCompatActivity() {
 
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toast.makeText(this, "Camera access is required for hand tracking.", Toast.LENGTH_LONG).show()
-        updateStatus()
-    }
-
-    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) continueStart() else Toast.makeText(this, "Notifications are needed to show tracking status while AirControl runs.", Toast.LENGTH_LONG).show()
         updateStatus()
     }
 
@@ -105,10 +99,6 @@ class MainActivity : AppCompatActivity() {
         }
         if (!isAccessibilityEnabled()) {
             requestAccessibilitySetup()
-            return
-        }
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
         continueStart()
