@@ -21,6 +21,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.google.mediapipe.framework.image.BitmapImageBuilder
+import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.ImageProcessingOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -30,6 +31,10 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.math.hypot
 
+/**
+ * Maps the absolute palm position to the display instead of accumulating
+ * frame-to-frame fingertip deltas. This avoids cursor drift and jitter.
+ */
 class CameraGestureService : LifecycleService() {
     companion object {
         const val PREFS = "aircontrol_settings"
@@ -45,12 +50,15 @@ class CameraGestureService : LifecycleService() {
     private var windowManager: WindowManager? = null
     private var cursorView: CursorOverlayView? = null
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var cursorX = 0f
-    private var cursorY = 0f
-    private var previousHandX: Float? = null
-    private var previousHandY: Float? = null
+
+    @Volatile private var cursorX = 0f
+    @Volatile private var cursorY = 0f
+    private var smoothedX: Float? = null
+    private var smoothedY: Float? = null
     private var wasFist = false
+    private var wasOpenPalm = false
     private var lastClickAt = 0L
+    private var lastHandSeenAt = 0L
     private var screenWidth = 1
     private var screenHeight = 1
 
@@ -63,20 +71,25 @@ class CameraGestureService : LifecycleService() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+
         val metrics = resources.displayMetrics
-        screenWidth = metrics.widthPixels
-        screenHeight = metrics.heightPixels
+        screenWidth = metrics.widthPixels.coerceAtLeast(1)
+        screenHeight = metrics.heightPixels.coerceAtLeast(1)
         cursorX = screenWidth / 2f
         cursorY = screenHeight / 2f
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+
         showCursor()
-        initializeHandLandmarker()
+        if (!initializeHandLandmarker()) {
+            stopSelf()
+            return
+        }
         startCamera()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun createNotificationChannel() {
@@ -89,7 +102,7 @@ class CameraGestureService : LifecycleService() {
     private fun buildNotification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID) else Notification.Builder(this)
         return builder.setContentTitle("AirControl is active")
-            .setContentText("Open your hand to move the cursor; make a fist to click.")
+            .setContentText("Show an open palm to move the cursor; close your fist to click.")
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setOngoing(true)
             .build()
@@ -112,23 +125,26 @@ class CameraGestureService : LifecycleService() {
             windowManager?.addView(view, params)
             cursorView = view
             view.updateCursor(cursorX, cursorY, false)
-        } catch (_: Exception) { }
+        } catch (_: Exception) {
+            cursorView = null
+        }
     }
 
-    private fun initializeHandLandmarker() {
-        try {
+    private fun initializeHandLandmarker(): Boolean {
+        return try {
             val baseOptions = BaseOptions.builder().setModelAssetPath("hand_landmarker.task").build()
             val options = HandLandmarker.HandLandmarkerOptions.builder()
                 .setBaseOptions(baseOptions)
                 .setRunningMode(RunningMode.IMAGE)
                 .setNumHands(1)
-                .setMinHandDetectionConfidence(0.55f)
-                .setMinHandPresenceConfidence(0.55f)
-                .setMinTrackingConfidence(0.55f)
+                .setMinHandDetectionConfidence(0.40f)
+                .setMinHandPresenceConfidence(0.40f)
+                .setMinTrackingConfidence(0.40f)
                 .build()
             handLandmarker = HandLandmarker.createFromOptions(this, options)
+            true
         } catch (_: Exception) {
-            stopSelf()
+            false
         }
     }
 
@@ -152,18 +168,21 @@ class CameraGestureService : LifecycleService() {
     }
 
     private fun analyzeFrame(proxy: ImageProxy) {
+        var bitmap: android.graphics.Bitmap? = null
+        var mpImage: com.google.mediapipe.framework.image.MPImage? = null
         try {
-            val bitmap = proxy.toBitmap()
-            val mpImage = BitmapImageBuilder(bitmap).build()
+            bitmap = proxy.toBitmap()
+            mpImage = BitmapImageBuilder(bitmap).build()
             val imageOptions = ImageProcessingOptions.builder()
                 .setRotationDegrees(proxy.imageInfo.rotationDegrees)
                 .build()
             val result = handLandmarker?.detect(mpImage, imageOptions)
-            mpImage.close()
-            bitmap.recycle()
-            if (result != null) processResult(result)
+            if (result != null) processResult(result) else onHandLost()
         } catch (_: Exception) {
+            // Ignore a malformed frame without terminating camera analysis.
         } finally {
+            try { mpImage?.close() } catch (_: Exception) { }
+            try { bitmap?.recycle() } catch (_: Exception) { }
             proxy.close()
         }
     }
@@ -171,60 +190,103 @@ class CameraGestureService : LifecycleService() {
     private fun processResult(result: HandLandmarkerResult) {
         val hand = result.landmarks().firstOrNull()
         if (hand == null || hand.size < 21) {
-            previousHandX = null
-            previousHandY = null
-            mainHandler.post { cursorView?.updateCursor(cursorX, cursorY, false) }
+            onHandLost()
             return
         }
 
-        val index = hand[8]
-        val handX = index.x()
-        val handY = index.y()
+        lastHandSeenAt = SystemClock.elapsedRealtime()
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-        val sensitivity = prefs.getInt(KEY_SENSITIVITY, 50).coerceIn(1, 100) / 50f
 
         if (prefs.getBoolean(KEY_CALIBRATE, false)) {
-            cursorX = screenWidth / 2f
-            cursorY = screenHeight / 2f
-            previousHandX = handX
-            previousHandY = handY
+            smoothedX = null
+            smoothedY = null
             prefs.edit().putBoolean(KEY_CALIBRATE, false).apply()
-        } else {
-            val oldX = previousHandX
-            val oldY = previousHandY
-            if (oldX != null && oldY != null) {
-                val dx = (oldX - handX) * screenWidth * sensitivity
-                val dy = (handY - oldY) * screenHeight * sensitivity
-                cursorX = (cursorX + dx * 0.42f).coerceIn(4f, screenWidth - 4f)
-                cursorY = (cursorY + dy * 0.42f).coerceIn(4f, screenHeight - 4f)
-            }
-            previousHandX = handX
-            previousHandY = handY
         }
 
+        val palm = palmCenter(hand)
+        val sensitivity = prefs.getInt(KEY_SENSITIVITY, 50).coerceIn(1, 100)
+        // Lower sensitivity uses a wider camera-space range; higher sensitivity uses a narrower range.
+        val activeRange = 0.92f - ((sensitivity - 1) / 99f) * 0.48f
+        // Front camera preview is mirrored for natural left/right movement.
+        val normalizedX = ((1f - palm.first - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        val normalizedY = ((palm.second - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        val targetX = normalizedX * (screenWidth - 8f) + 4f
+        val targetY = normalizedY * (screenHeight - 8f) + 4f
+
+        val oldX = smoothedX
+        val oldY = smoothedY
+        val movement = if (oldX != null && oldY != null) {
+            hypot(targetX - oldX, targetY - oldY) / hypot(screenWidth.toFloat(), screenHeight.toFloat())
+        } else 1f
+        val alpha = (0.20f + movement * 2.0f).coerceIn(0.20f, 0.78f)
+        val nextX = if (oldX == null) targetX else oldX + (targetX - oldX) * alpha
+        val nextY = if (oldY == null) targetY else oldY + (targetY - oldY) * alpha
+        smoothedX = nextX
+        smoothedY = nextY
+        cursorX = nextX.coerceIn(4f, screenWidth - 4f)
+        cursorY = nextY.coerceIn(4f, screenHeight - 4f)
+
         val fist = isFist(hand)
+        val openPalm = isOpenPalm(hand)
         val now = SystemClock.elapsedRealtime()
-        val click = fist && !wasFist && now - lastClickAt > 550
-        if (click) {
+        // A click requires an open-palm state first, then a fist transition.
+        if (fist && !wasFist && wasOpenPalm && now - lastClickAt > 650) {
             lastClickAt = now
             AirControlAccessibilityService.click(cursorX, cursorY)
         }
+        if (openPalm) wasOpenPalm = true
+        if (fist) wasOpenPalm = false
         wasFist = fist
+
         mainHandler.post { cursorView?.updateCursor(cursorX, cursorY, fist) }
     }
 
-    private fun isFist(hand: List<com.google.mediapipe.tasks.components.containers.NormalizedLandmark>): Boolean {
-        val palmX = (hand[0].x() + hand[5].x() + hand[9].x() + hand[13].x() + hand[17].x()) / 5f
-        val palmY = (hand[0].y() + hand[5].y() + hand[9].y() + hand[13].y() + hand[17].y()) / 5f
+    private fun palmCenter(hand: List<NormalizedLandmark>): Pair<Float, Float> {
+        val ids = intArrayOf(5, 9, 13, 17)
+        var x = 0f
+        var y = 0f
+        for (id in ids) {
+            x += hand[id].x()
+            y += hand[id].y()
+        }
+        return Pair(x / ids.size, y / ids.size)
+    }
+
+    private fun isOpenPalm(hand: List<NormalizedLandmark>): Boolean {
+        val wrist = hand[0]
+        val tips = intArrayOf(8, 12, 16, 20)
+        val pips = intArrayOf(6, 10, 14, 18)
+        var extended = 0
+        for (i in tips.indices) {
+            if (distance(hand[tips[i]], wrist) > distance(hand[pips[i]], wrist) * 1.12f) extended++
+        }
+        return extended >= 3
+    }
+
+    private fun isFist(hand: List<NormalizedLandmark>): Boolean {
+        val wrist = hand[0]
         val tips = intArrayOf(8, 12, 16, 20)
         val pips = intArrayOf(6, 10, 14, 18)
         var curled = 0
         for (i in tips.indices) {
-            val tipDistance = hypot(hand[tips[i]].x() - palmX, hand[tips[i]].y() - palmY)
-            val pipDistance = hypot(hand[pips[i]].x() - palmX, hand[pips[i]].y() - palmY)
-            if (tipDistance < pipDistance * 1.08f) curled++
+            if (distance(hand[tips[i]], wrist) < distance(hand[pips[i]], wrist) * 1.02f) curled++
         }
         return curled >= 3
+    }
+
+    private fun distance(a: NormalizedLandmark, b: NormalizedLandmark): Float {
+        return hypot(a.x() - b.x(), a.y() - b.y())
+    }
+
+    private fun onHandLost() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastHandSeenAt > 250) {
+            smoothedX = null
+            smoothedY = null
+            wasFist = false
+            wasOpenPalm = false
+        }
+        mainHandler.post { cursorView?.updateCursor(cursorX, cursorY, false) }
     }
 
     override fun onDestroy() {
