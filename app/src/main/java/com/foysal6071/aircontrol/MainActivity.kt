@@ -82,8 +82,8 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "AirControl stopped.", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.calibrate_button).setOnClickListener {
-            prefs.edit().putBoolean(CameraGestureService.KEY_CALIBRATE, true).apply()
-            Toast.makeText(this, "Cursor calibration reset. Move your open hand naturally.", Toast.LENGTH_LONG).show()
+            prefs.edit().putBoolean(CameraGestureService.KEY_CALIBRATE, true).putBoolean(EyeControlService.KEY_CALIBRATE, true).apply()
+            Toast.makeText(this, "Center calibration reset. Look straight at the screen center, then tap this again.", Toast.LENGTH_LONG).show()
         }
         findViewById<Button>(R.id.privacy_button).setOnClickListener { showPrivacyPolicy() }
         updateStatus()
