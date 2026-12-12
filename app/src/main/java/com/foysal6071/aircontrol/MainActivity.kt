@@ -153,7 +153,7 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Why AirControl needs Accessibility")
                 .setMessage(
-                    "AirControl uses Android Accessibility only to send a tap at the visible cursor position when you close your fist after showing an open palm. It does not read screen text, inspect the content of other apps, record your screen, or send accessibility data to a server. Hand tracking is processed on this device.
+                    "AirControl uses Android Accessibility only to perform the control gestures you request: a tap after the hand fist gesture, or a tap after two deliberate blinks in Eye Control, plus a short scroll when you deliberately look at the top or bottom edge. It does not read screen text, inspect other app content, record your screen, or send accessibility data to a server. Camera tracking is processed on this device.
 
 You choose whether to enable this permission, and you can turn it off at any time in Android Settings."
                 )
@@ -211,11 +211,11 @@ You choose whether to enable this permission, and you can turn it off at any tim
             AIRCONTROL PRIVACY POLICY
             Last updated: 13 December 2026
 
-            Camera: The front camera is used only to detect hand landmarks for cursor movement and gestures. Camera frames are processed on your device and are not uploaded or stored by AirControl.
+            Camera: The front camera is used only to detect hand landmarks for cursor movement and gestures. Camera frames for hand and eye tracking are processed on your device and are not uploaded or stored by AirControl.
 
             Accessibility: If you enable the Android Accessibility Service, AirControl uses it only to perform a tap at the current cursor position after the open-palm-to-fist gesture. AirControl does not retrieve screen contents, read text, monitor other apps, or collect accessibility events.
 
-            Permissions: Camera is needed for hand tracking, Display over other apps is needed to show the cursor, Accessibility is needed to perform the tap, and notifications are used for the active foreground-service notice.
+            Permissions: Camera is needed for hand tracking, Display over other apps is needed to show the cursor, Accessibility is needed to perform requested taps and eye-scroll gestures, and notifications are used for the active foreground-service notice.
 
             Data and sharing: AirControl does not create an account, use advertising or analytics SDKs, or send personal data to the developer or third parties. Sensitivity and calibration preferences remain on your device.
 
