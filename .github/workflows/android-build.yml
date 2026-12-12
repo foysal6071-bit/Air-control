@@ -33,6 +33,9 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           curl -L --fail https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task -o app/src/main/assets/hand_landmarker.task
+      - name: Download MediaPipe face model
+        run: |
+          curl -L --fail https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task -o app/src/main/assets/face_landmarker.task
       - name: Restore Play upload key (when configured)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
