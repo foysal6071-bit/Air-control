@@ -41,6 +41,7 @@ class CameraGestureService : LifecycleService() {
         const val PREFS = "aircontrol_settings"
         const val KEY_SENSITIVITY = "cursor_sensitivity"
         const val KEY_CALIBRATE = "calibrate_cursor"
+        const val KEY_MIRROR_CONTROL = "mirror_control"
         @Volatile var isRunning: Boolean = false
             private set
         private const val CHANNEL_ID = "aircontrol_tracking"
@@ -218,8 +219,12 @@ class CameraGestureService : LifecycleService() {
         // The front-camera frame axes are rotated relative to the display on this device.
         // Swap landmark axes so physical left/right controls cursor X and up/down controls Y.
         // Mirror the horizontal axis for natural front-camera movement.
-        val normalizedX = ((1f - palm.second - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
-        val normalizedY = ((1f - palm.first - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        val baseX = ((1f - palm.second - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        val baseY = ((1f - palm.first - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        // Optional per-device correction: reverse both cursor axes without changing gesture detection.
+        val mirrorControl = prefs.getBoolean(KEY_MIRROR_CONTROL, false)
+        val normalizedX = if (mirrorControl) 1f - baseX else baseX
+        val normalizedY = if (mirrorControl) 1f - baseY else baseY
         val targetX = normalizedX * (screenWidth - 8f) + 4f
         val targetY = normalizedY * (screenHeight - 8f) + 4f
 
