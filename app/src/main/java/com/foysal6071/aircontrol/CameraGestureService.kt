@@ -13,6 +13,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
+import android.view.Surface
 import android.view.WindowManager
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -59,6 +60,7 @@ class CameraGestureService : LifecycleService() {
     private var wasOpenPalm = false
     private var lastClickAt = 0L
     private var lastHandSeenAt = 0L
+    private var lastVideoTimestamp = 0L
     private var screenWidth = 1
     private var screenHeight = 1
 
@@ -135,7 +137,7 @@ class CameraGestureService : LifecycleService() {
             val baseOptions = BaseOptions.builder().setModelAssetPath("hand_landmarker.task").build()
             val options = HandLandmarker.HandLandmarkerOptions.builder()
                 .setBaseOptions(baseOptions)
-                .setRunningMode(RunningMode.IMAGE)
+                .setRunningMode(RunningMode.VIDEO)
                 .setNumHands(1)
                 .setMinHandDetectionConfidence(0.40f)
                 .setMinHandPresenceConfidence(0.40f)
@@ -155,7 +157,8 @@ class CameraGestureService : LifecycleService() {
             try {
                 cameraProvider = future.get()
                 val analysis = ImageAnalysis.Builder()
-                    .setTargetResolution(Size(640, 480))
+                    .setTargetResolution(Size(320, 240))
+                    .setTargetRotation(windowManager?.defaultDisplay?.rotation ?: Surface.ROTATION_0)
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
                 analysis.setAnalyzer(analysisExecutor!!) { image -> analyzeFrame(image) }
@@ -176,7 +179,9 @@ class CameraGestureService : LifecycleService() {
             val imageOptions = ImageProcessingOptions.builder()
                 .setRotationDegrees(proxy.imageInfo.rotationDegrees)
                 .build()
-            val result = handLandmarker?.detect(mpImage, imageOptions)
+            val timestamp = maxOf(SystemClock.uptimeMillis(), lastVideoTimestamp + 1L)
+            lastVideoTimestamp = timestamp
+            val result = handLandmarker?.detectForVideo(mpImage, imageOptions, timestamp)
             if (result != null) processResult(result) else onHandLost()
         } catch (_: Exception) {
             // Ignore a malformed frame without terminating camera analysis.
@@ -218,7 +223,7 @@ class CameraGestureService : LifecycleService() {
         val movement = if (oldX != null && oldY != null) {
             hypot(targetX - oldX, targetY - oldY) / hypot(screenWidth.toFloat(), screenHeight.toFloat())
         } else 1f
-        val alpha = (0.20f + movement * 2.0f).coerceIn(0.20f, 0.78f)
+        val alpha = (0.72f + movement * 2.4f).coerceIn(0.72f, 0.96f)
         val nextX = if (oldX == null) targetX else oldX + (targetX - oldX) * alpha
         val nextY = if (oldY == null) targetY else oldY + (targetY - oldY) * alpha
         smoothedX = nextX
