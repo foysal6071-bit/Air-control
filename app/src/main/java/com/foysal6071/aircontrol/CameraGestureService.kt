@@ -216,7 +216,7 @@ class CameraGestureService : LifecycleService() {
         // Swap landmark axes so physical left/right controls cursor X and up/down controls Y.
         // Mirror the horizontal axis for natural front-camera movement.
         val normalizedX = ((1f - palm.second - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
-        val normalizedY = ((palm.first - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
+        val normalizedY = ((1f - palm.first - 0.5f) / activeRange + 0.5f).coerceIn(0f, 1f)
         val targetX = normalizedX * (screenWidth - 8f) + 4f
         val targetY = normalizedY * (screenHeight - 8f) + 4f
 
