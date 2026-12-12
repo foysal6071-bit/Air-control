@@ -1,111 +1,514 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1020"
-    android:fillViewport="true">
+    android:background="#080D1B"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="AIRCONTROL"
-            android:textColor="#FFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.12" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Control your Android screen with hand movements."
-            android:textColor="#AAB6D3"
-            android:textSize="14sp" />
-        <TextView
-            android:id="@+id/status_text"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#17223A"
-            android:padding="16dp"
-            android:textColor="#DCE7FF"
-            android:textSize="13sp"
-            android:text="Checking permissions..." />
-        <Button
-            android:id="@+id/overlay_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Allow Display Over Other Apps" />
-        <Button
-            android:id="@+id/accessibility_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Enable Click Accessibility" />
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#17223A"
-            android:orientation="vertical"
-            android:padding="18dp">
-            <TextView
-                android:id="@+id/sensitivity_text"
-                android:layout_width="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="AirControl logo"
+                android:src="@drawable/ic_launcher" />
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Cursor sensitivity: 50%"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans"
+                    android:letterSpacing="0.08"
+                    android:text="AIRCONTROL"
+                    android:textColor="#F4F7FF"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="GESTURE CONTROL"
+                    android:textColor="#7F91B5"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.18" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_version_pill"
+                android:paddingStart="11dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="11dp"
+                android:paddingBottom="6dp"
+                android:text="v1.1"
+                android:textColor="#9BEAFB"
+                android:textSize="11sp"
                 android:textStyle="bold" />
-            <SeekBar
-                android:id="@+id/sensitivity_bar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:max="100"
-                android:progress="50"
-                android:progressTint="#6D9EFF"
-                android:thumbTint="#FFFFFF" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Low  •  High"
-                android:textColor="#9EACCA"
-                android:textSize="12sp" />
         </LinearLayout>
-        <Button
-            android:id="@+id/calibrate_button"
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Re-center Cursor" />
-        <Button
+            android:layout_marginTop="30dp"
+            android:text="Your hands.\nYour control."
+            android:textColor="#FFFFFF"
+            android:textSize="34sp"
+            android:fontFamily="sans"
+            android:textStyle="bold"
+            android:lineSpacingExtra="1dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="9dp"
+            android:text="Move your screen cursor naturally, without touching the display."
+            android:textColor="#9AA9C6"
+            android:textSize="14sp"
+            android:lineSpacingExtra="3dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="#111D36"
+            app:cardCornerRadius="20dp"
+            app:strokeColor="#20385B"
+            app:strokeWidth="1dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="18dp">
+                <View
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:background="@drawable/bg_status_dot" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SYSTEM STATUS"
+                        android:textColor="#8296B9"
+                        android:textSize="10sp"
+                        android:letterSpacing="0.14" />
+                    <TextView
+                        android:id="@+id/status_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="CHECKING YOUR SETUP"
+                        android:textColor="#E8F4FF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="27dp"
+            android:text="GET READY"
+            android:textColor="#EAF1FF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.14" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="#101A30"
+            app:cardCornerRadius="18dp"
+            app:strokeColor="#1D2C49"
+            app:strokeWidth="1dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Camera access"
+                            android:textColor="#F1F5FF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Detect hand movement on this device"
+                            android:textColor="#8293B2"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/camera_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Required"
+                        android:textColor="#FFCF82"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                    <Button
+                        android:id="@+id/camera_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Allow"
+                        android:textAllCaps="false"
+                        android:textSize="12sp"
+                        android:backgroundTint="#1C4777"
+                        android:textColor="#DDF7FF" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:layout_marginBottom="14dp" android:background="#23314B" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Display over apps"
+                            android:textColor="#F1F5FF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Show the floating cursor above apps"
+                            android:textColor="#8293B2"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/overlay_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Required"
+                        android:textColor="#FFCF82"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                    <Button
+                        android:id="@+id/overlay_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Allow"
+                        android:textAllCaps="false"
+                        android:textSize="12sp"
+                        android:backgroundTint="#1C4777"
+                        android:textColor="#DDF7FF" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:layout_marginBottom="14dp" android:background="#23314B" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Click control"
+                            android:textColor="#F1F5FF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Tap at the cursor when you make a fist"
+                            android:textColor="#8293B2"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/click_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Required"
+                        android:textColor="#FFCF82"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                    <Button
+                        android:id="@+id/accessibility_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Set up"
+                        android:textAllCaps="false"
+                        android:textSize="12sp"
+                        android:backgroundTint="#1C4777"
+                        android:textColor="#DDF7FF" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/start_button"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="58dp"
             android:layout_marginTop="20dp"
-            android:backgroundTint="#3978F6"
             android:text="START AIR MOUSE"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
-        <Button
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.04"
+            android:textColor="#06152C"
+            app:backgroundTint="#65DDF4"
+            app:cornerRadius="16dp"
+            app:icon="@android:drawable/ic_media_play"
+            app:iconTint="#06152C"
+            app:iconPadding="10dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/stop_button"
             android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="9dp"
+            android:enabled="false"
+            android:text="Stop tracking"
+            android:textAllCaps="false"
+            android:textColor="#C8D5EC"
+            app:backgroundTint="#1A2944"
+            app:cornerRadius="14dp"
+            app:strokeColor="#2C4163"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="#26334D"
-            android:text="STOP AIR MOUSE"
-            android:textColor="#FFFFFF" />
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="#101A30"
+            app:cardCornerRadius="18dp"
+            app:strokeColor="#1D2C49"
+            app:strokeWidth="1dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/sensitivity_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Cursor sensitivity"
+                        android:textColor="#F1F5FF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/sensitivity_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="50%"
+                        android:textColor="#76E2F6"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <SeekBar
+                    android:id="@+id/sensitivity_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:max="100"
+                    android:progress="50"
+                    android:progressTint="#58D6F0"
+                    android:progressBackgroundTint="#34445F"
+                    android:thumbTint="#E9FCFF" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SMOOTH" android:textColor="#8293B2" android:textSize="10sp" android:letterSpacing="0.1" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FAST" android:textColor="#8293B2" android:textSize="10sp" android:letterSpacing="0.1" />
+                </LinearLayout>
+                <Button
+                    android:id="@+id/calibrate_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="13dp"
+                    android:text="Re-center cursor"
+                    android:textAllCaps="false"
+                    android:textColor="#BEEFFF"
+                    android:backgroundTint="#1B3657" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="27dp"
+            android:text="HOW IT WORKS"
+            android:textColor="#EAF1FF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.14" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="112dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                app:cardBackgroundColor="#101A30"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="#1D2C49"
+                app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="13dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="01" android:textColor="#64DDF3" android:textSize="12sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:text="Open palm" android:textColor="#F1F5FF" android:textSize="14sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Show your hand" android:textColor="#8293B2" android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="112dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                app:cardBackgroundColor="#101A30"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="#1D2C49"
+                app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="13dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="02" android:textColor="#64DDF3" android:textSize="12sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:text="Move" android:textColor="#F1F5FF" android:textSize="14sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Guide the cursor" android:textColor="#8293B2" android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="112dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                app:cardBackgroundColor="#101A30"
+                app:cardCornerRadius="16dp"
+                app:strokeColor="#1D2C49"
+                app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="13dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="03" android:textColor="#64DDF3" android:textSize="12sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:text="Make a fist" android:textColor="#F1F5FF" android:textSize="14sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Perform a click" android:textColor="#8293B2" android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            app:cardBackgroundColor="#0D2130"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#1A5262"
+            app:strokeWidth="1dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="YOUR PRIVACY MATTERS"
+                    android:textColor="#8CEBFA"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:text="Hand tracking runs on your device. Camera frames are not uploaded. Click access is used only to perform your fist gesture."
+                    android:textColor="#B5C8D8"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="3dp" />
+                <Button
+                    android:id="@+id/privacy_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Read privacy policy"
+                    android:textAllCaps="false"
+                    android:textColor="#A9F0FB"
+                    android:backgroundTint="#153849" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="OPEN HAND  •  MOVE CURSOR\nMAKE A FIST  •  LEFT CLICK\n\nCamera processing stays on this device. Accessibility permission is used only to send the click gesture."
-            android:textColor="#AAB6D3"
-            android:textSize="13sp"
-            android:lineSpacingExtra="5dp" />
+            android:gravity="center"
+            android:text="AIRCONTROL  •  MADE FOR HANDS-FREE CONTROL"
+            android:textColor="#586985"
+            android:textSize="10sp"
+            android:letterSpacing="0.08" />
+
     </LinearLayout>
 </ScrollView>
