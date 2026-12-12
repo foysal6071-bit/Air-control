@@ -24,6 +24,11 @@
         </activity>
 
         <service
+            android:name=".EyeControlService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
+
+        <service
             android:name=".CameraGestureService"
             android:exported="false"
             android:foregroundServiceType="camera" />
