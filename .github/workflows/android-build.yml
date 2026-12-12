@@ -34,10 +34,12 @@ jobs:
           mkdir -p app/src/main/assets
           curl -L --fail https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task -o app/src/main/assets/hand_landmarker.task
       - name: Restore Play upload key (when configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/upload-key.jks"
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/upload-key.jks"
+          fi
       - name: Build debug APK and release bundle
         env:
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/upload-key.jks
