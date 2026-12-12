@@ -385,6 +385,46 @@
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SMOOTH" android:textColor="#8293B2" android:textSize="10sp" android:letterSpacing="0.1" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FAST" android:textColor="#8293B2" android:textSize="10sp" android:letterSpacing="0.1" />
                 </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="#23314B" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Mirror control"
+                            android:textColor="#F1F5FF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Reverse cursor movement on phones with different camera orientation"
+                            android:textColor="#8293B2"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/mirror_control_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Mirror control"
+                        android:checked="false"
+                        app:thumbTint="#DDF7FF"
+                        app:trackTint="#52677E" />
+                </LinearLayout>
                 <Button
                     android:id="@+id/calibrate_button"
                     android:layout_width="match_parent"
