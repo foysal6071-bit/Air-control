@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.privacy_button).setOnClickListener { showPrivacyPolicy() }
         updateStatus()
+        showModeChooser()
     }
 
     override fun onResume() {
@@ -121,8 +122,12 @@ class MainActivity : AppCompatActivity() {
             updateStatus()
             return
         }
-        ContextCompat.startForegroundService(this, Intent(this, CameraGestureService::class.java))
-        Toast.makeText(this, "AirControl is starting. Show your open palm to move the cursor.", Toast.LENGTH_LONG).show()
+        val eyeMode = prefs.getString(KEY_CONTROL_MODE, MODE_HAND) == MODE_EYE
+        stopService(Intent(this, CameraGestureService::class.java))
+        stopService(Intent(this, EyeControlService::class.java))
+        val service = if (eyeMode) EyeControlService::class.java else CameraGestureService::class.java
+        ContextCompat.startForegroundService(this, Intent(this, service))
+        Toast.makeText(this, if (eyeMode) "Eye Control starting. Look around; blink twice to click." else "Hand Control starting. Show your open palm to move the cursor.", Toast.LENGTH_LONG).show()
         updateStatus()
     }
 
@@ -176,8 +181,9 @@ class MainActivity : AppCompatActivity() {
             camera && overlay && accessibility -> "ALL SET — READY TO START"
             else -> "COMPLETE SETUP TO GET STARTED"
         }
-        findViewById<Button>(R.id.start_button).isEnabled = !CameraGestureService.isRunning
-        findViewById<Button>(R.id.stop_button).isEnabled = CameraGestureService.isRunning
+        val running = CameraGestureService.isRunning || EyeControlService.isRunning
+        findViewById<Button>(R.id.start_button).isEnabled = !running
+        findViewById<Button>(R.id.stop_button).isEnabled = running
     }
 
     private fun showPrivacyPolicy() {
@@ -215,6 +221,9 @@ class MainActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val KEY_CONTROL_MODE = "control_mode"
+        private const val MODE_HAND = "hand"
+        private const val MODE_EYE = "eye"
         private const val KEY_ACCESSIBILITY_DISCLOSURE_ACCEPTED = "accessibility_disclosure_accepted"
     }
 }
