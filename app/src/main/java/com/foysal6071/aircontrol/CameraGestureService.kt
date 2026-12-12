@@ -3,14 +3,12 @@ package com.foysal6071.aircontrol
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Size
@@ -22,8 +20,9 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
-import com.google.mediapipe.framework.image.MediaImageBuilder
+import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
+import com.google.mediapipe.tasks.vision.core.ImageProcessingOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
@@ -77,7 +76,7 @@ class CameraGestureService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        return Service.START_STICKY
+        return START_STICKY
     }
 
     private fun createNotificationChannel() {
@@ -128,7 +127,7 @@ class CameraGestureService : LifecycleService() {
                 .setMinTrackingConfidence(0.55f)
                 .build()
             handLandmarker = HandLandmarker.createFromOptions(this, options)
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             stopSelf()
         }
     }
@@ -154,10 +153,14 @@ class CameraGestureService : LifecycleService() {
 
     private fun analyzeFrame(proxy: ImageProxy) {
         try {
-            val mediaImage = proxy.image ?: return
-            val mpImage = MediaImageBuilder(mediaImage, proxy.imageInfo.rotationDegrees).build()
-            val result = handLandmarker?.detect(mpImage)
+            val bitmap = proxy.toBitmap()
+            val mpImage = BitmapImageBuilder(bitmap).build()
+            val imageOptions = ImageProcessingOptions.builder()
+                .setRotationDegrees(proxy.imageInfo.rotationDegrees)
+                .build()
+            val result = handLandmarker?.detect(mpImage, imageOptions)
             mpImage.close()
+            bitmap.recycle()
             if (result != null) processResult(result)
         } catch (_: Exception) {
         } finally {
