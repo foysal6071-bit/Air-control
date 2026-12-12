@@ -1,8 +1,10 @@
 package com.foysal6071.aircontrol
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,8 +14,12 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences(CameraGestureService.PREFS, MODE_PRIVATE) }
@@ -22,19 +28,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sensitivityBar: SeekBar
 
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) continueStart() else Toast.makeText(this, "Camera permission is required for hand tracking.", Toast.LENGTH_LONG).show()
+        if (!granted) Toast.makeText(this, "Camera access is required for hand tracking.", Toast.LENGTH_LONG).show()
+        updateStatus()
     }
 
-    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { continueStart() }
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) continueStart() else Toast.makeText(this, "Notifications are needed to show tracking status while AirControl runs.", Toast.LENGTH_LONG).show()
+        updateStatus()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
         setContentView(R.layout.activity_main)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_root)) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(view.paddingLeft, bars.top + dp(12), view.paddingRight, bars.bottom + dp(20))
+            insets
+        }
 
         statusText = findViewById(R.id.status_text)
         sensitivityText = findViewById(R.id.sensitivity_text)
         sensitivityBar = findViewById(R.id.sensitivity_bar)
-
         sensitivityBar.max = 100
         sensitivityBar.progress = prefs.getInt(CameraGestureService.KEY_SENSITIVITY, 50).coerceIn(1, 100)
         updateSensitivityLabel()
@@ -48,19 +67,24 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
 
+        findViewById<Button>(R.id.camera_button).setOnClickListener {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                cameraPermission.launch(Manifest.permission.CAMERA)
+            } else Toast.makeText(this, "Camera permission is already allowed.", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.overlay_button).setOnClickListener { openOverlaySettings() }
+        findViewById<Button>(R.id.accessibility_button).setOnClickListener { requestAccessibilitySetup() }
         findViewById<Button>(R.id.start_button).setOnClickListener { requestStart() }
         findViewById<Button>(R.id.stop_button).setOnClickListener {
             stopService(Intent(this, CameraGestureService::class.java))
             updateStatus()
-        }
-        findViewById<Button>(R.id.overlay_button).setOnClickListener { openOverlaySettings() }
-        findViewById<Button>(R.id.accessibility_button).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            Toast.makeText(this, "AirControl stopped.", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.calibrate_button).setOnClickListener {
             prefs.edit().putBoolean(CameraGestureService.KEY_CALIBRATE, true).apply()
-            Toast.makeText(this, "Calibration reset. Hold your open hand in the center, then move it.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Cursor calibration reset. Move your open hand naturally.", Toast.LENGTH_LONG).show()
         }
+        findViewById<Button>(R.id.privacy_button).setOnClickListener { showPrivacyPolicy() }
         updateStatus()
     }
 
@@ -70,13 +94,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestStart() {
-        if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "Allow display over other apps, then press Start again.", Toast.LENGTH_LONG).show()
-            openOverlaySettings()
-            return
-        }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             cameraPermission.launch(Manifest.permission.CAMERA)
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            openOverlaySettings()
+            Toast.makeText(this, "Allow AirControl to display over other apps, then tap Start.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!isAccessibilityEnabled()) {
+            requestAccessibilitySetup()
             return
         }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -87,14 +115,36 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun continueStart() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
-        if (!Settings.canDrawOverlays(this)) {
-            openOverlaySettings()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
+            !Settings.canDrawOverlays(this) || !isAccessibilityEnabled()) {
+            updateStatus()
             return
         }
         ContextCompat.startForegroundService(this, Intent(this, CameraGestureService::class.java))
-        Toast.makeText(this, "Air Mouse started. Keep your hand visible to the front camera.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "AirControl is starting. Show your open palm to move the cursor.", Toast.LENGTH_LONG).show()
         updateStatus()
+    }
+
+    private fun requestAccessibilitySetup() {
+        if (!prefs.getBoolean(KEY_ACCESSIBILITY_DISCLOSURE_ACCEPTED, false)) {
+            AlertDialog.Builder(this)
+                .setTitle("Why AirControl needs Accessibility")
+                .setMessage(
+                    "AirControl uses Android Accessibility only to send a tap at the visible cursor position when you close your fist after showing an open palm. It does not read screen text, inspect the content of other apps, record your screen, or send accessibility data to a server. Hand tracking is processed on this device.\n\nYou choose whether to enable this permission, and you can turn it off at any time in Android Settings."
+                )
+                .setNegativeButton("Not now", null)
+                .setPositiveButton("I understand — continue") { _, _ ->
+                    prefs.edit().putBoolean(KEY_ACCESSIBILITY_DISCLOSURE_ACCEPTED, true).apply()
+                    openAccessibilitySettings()
+                }
+                .show()
+        } else {
+            openAccessibilitySettings()
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun openOverlaySettings() {
@@ -102,13 +152,68 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    private fun isAccessibilityEnabled(): Boolean {
+        val expected = ComponentName(this, AirControlAccessibilityService::class.java).flattenToString()
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+    }
+
     private fun updateSensitivityLabel() {
-        sensitivityText.text = "Cursor sensitivity: ${sensitivityBar.progress.coerceAtLeast(1)}%"
+        sensitivityText.text = "Cursor sensitivity"
+        findViewById<TextView>(R.id.sensitivity_value).text = "${sensitivityBar.progress.coerceAtLeast(1)}%"
     }
 
     private fun updateStatus() {
-        val overlay = Settings.canDrawOverlays(this)
         val camera = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        statusText.text = "Overlay: ${if (overlay) "Allowed" else "Not allowed"}   •   Camera: ${if (camera) "Allowed" else "Not allowed"}\nClick access: enable AirControl in Android Accessibility settings."
+        val overlay = Settings.canDrawOverlays(this)
+        val accessibility = isAccessibilityEnabled()
+        findViewById<TextView>(R.id.camera_status).text = if (camera) "Allowed" else "Required"
+        findViewById<TextView>(R.id.overlay_status).text = if (overlay) "Allowed" else "Required"
+        findViewById<TextView>(R.id.click_status).text = if (accessibility) "Enabled" else "Required"
+        statusText.text = when {
+            CameraGestureService.isRunning -> "AIR MOUSE IS ACTIVE"
+            camera && overlay && accessibility -> "ALL SET — READY TO START"
+            else -> "COMPLETE SETUP TO GET STARTED"
+        }
+        findViewById<Button>(R.id.start_button).isEnabled = !CameraGestureService.isRunning
+        findViewById<Button>(R.id.stop_button).isEnabled = CameraGestureService.isRunning
+    }
+
+    private fun showPrivacyPolicy() {
+        val message = """
+            AIRCONTROL PRIVACY POLICY
+            Last updated: 13 December 2026
+
+            Camera: The front camera is used only to detect hand landmarks for cursor movement and gestures. Camera frames are processed on your device and are not uploaded or stored by AirControl.
+
+            Accessibility: If you enable the Android Accessibility Service, AirControl uses it only to perform a tap at the current cursor position after the open-palm-to-fist gesture. AirControl does not retrieve screen contents, read text, monitor other apps, or collect accessibility events.
+
+            Permissions: Camera is needed for hand tracking, Display over other apps is needed to show the cursor, Accessibility is needed to perform the tap, and notifications are used for the active foreground-service notice.
+
+            Data and sharing: AirControl does not create an account, use advertising or analytics SDKs, or send personal data to the developer or third parties. Sensitivity and calibration preferences remain on your device.
+
+            Retention and deletion: Settings are stored locally. Uninstall AirControl to remove its app data. You can revoke permissions at any time in Android Settings.
+
+            Contact: GitHub profile @foysal6071-bit.
+        """.trimIndent()
+        val content = android.widget.TextView(this).apply {
+            text = message
+            setTextColor(Color.rgb(224, 233, 250))
+            textSize = 14f
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(dp(22), dp(12), dp(22), dp(12))
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(content) }
+        AlertDialog.Builder(this)
+            .setTitle("Privacy & data")
+            .setView(scroll)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val KEY_ACCESSIBILITY_DISCLOSURE_ACCEPTED = "accessibility_disclosure_accepted"
     }
 }
