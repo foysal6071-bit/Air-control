@@ -48,6 +48,12 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.status_text)
         sensitivityText = findViewById(R.id.sensitivity_text)
         sensitivityBar = findViewById(R.id.sensitivity_bar)
+        val mirrorSwitch = findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.mirror_control_switch)
+        mirrorSwitch.isChecked = prefs.getBoolean(CameraGestureService.KEY_MIRROR_CONTROL, false)
+        mirrorSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean(CameraGestureService.KEY_MIRROR_CONTROL, checked).apply()
+            Toast.makeText(this, if (checked) "Mirror control enabled: both cursor axes are reversed." else "Mirror control disabled: normal cursor directions restored.", Toast.LENGTH_SHORT).show()
+        }
         sensitivityBar.max = 100
         sensitivityBar.progress = prefs.getInt(CameraGestureService.KEY_SENSITIVITY, 50).coerceIn(1, 100)
         updateSensitivityLabel()
