@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.foysal6071.aircontrol"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.foysal6071.aircontrol"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.1"
     }
 
     compileOptions {
@@ -21,6 +21,13 @@ android {
     }
 
     kotlinOptions { jvmTarget = "17" }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            // Configure an upload-key signing config locally or with GitHub Actions secrets before publishing.
+        }
+    }
 }
 
 dependencies {
