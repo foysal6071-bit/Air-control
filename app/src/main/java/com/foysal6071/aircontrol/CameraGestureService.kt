@@ -41,6 +41,8 @@ class CameraGestureService : LifecycleService() {
         const val PREFS = "aircontrol_settings"
         const val KEY_SENSITIVITY = "cursor_sensitivity"
         const val KEY_CALIBRATE = "calibrate_cursor"
+        @Volatile var isRunning: Boolean = false
+            private set
         private const val CHANNEL_ID = "aircontrol_tracking"
         private const val NOTIFICATION_ID = 41
     }
@@ -66,6 +68,7 @@ class CameraGestureService : LifecycleService() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         createNotificationChannel()
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= 29) {
@@ -297,6 +300,7 @@ class CameraGestureService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         try { cameraProvider?.unbindAll() } catch (_: Exception) { }
         try { handLandmarker?.close() } catch (_: Exception) { }
         analysisExecutor?.shutdown()
