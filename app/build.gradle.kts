@@ -22,10 +22,30 @@ android {
 
     kotlinOptions { jvmTarget = "17" }
 
+    val uploadStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val uploadStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val uploadKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val uploadKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val hasUploadKey = !uploadStorePath.isNullOrBlank() &&
+        !uploadStorePassword.isNullOrBlank() &&
+        !uploadKeyAlias.isNullOrBlank() &&
+        !uploadKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        create("releaseUpload") {
+            if (hasUploadKey) {
+                storeFile = file(uploadStorePath!!)
+                storePassword = uploadStorePassword
+                keyAlias = uploadKeyAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Configure an upload-key signing config locally or with GitHub Actions secrets before publishing.
+            if (hasUploadKey) signingConfig = signingConfigs.getByName("releaseUpload")
         }
     }
 }
