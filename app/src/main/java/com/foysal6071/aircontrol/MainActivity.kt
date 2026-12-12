@@ -97,8 +97,13 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Allow AirControl to display over other apps, then tap Start.", Toast.LENGTH_LONG).show()
             return
         }
-        if (!isAccessibilityEnabled()) {
+        if (!prefs.getBoolean(KEY_ACCESSIBILITY_DISCLOSURE_ACCEPTED, false)) {
             requestAccessibilitySetup()
+            return
+        }
+        if (!isAccessibilityEnabled()) {
+            openAccessibilitySettings()
+            Toast.makeText(this, "Enable AirControl Click Service, then tap Start again.", Toast.LENGTH_LONG).show()
             return
         }
         continueStart()
