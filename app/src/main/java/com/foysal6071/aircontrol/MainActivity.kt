@@ -76,7 +76,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.accessibility_button).setOnClickListener { requestAccessibilitySetup() }
         findViewById<Button>(R.id.start_button).setOnClickListener { requestStart() }
         findViewById<Button>(R.id.stop_button).setOnClickListener {
-            stopService(Intent(this, CameraGestureService::class.java))\n            stopService(Intent(this, EyeControlService::class.java))
+            stopService(Intent(this, CameraGestureService::class.java))
+            stopService(Intent(this, EyeControlService::class.java))
             updateStatus()
             Toast.makeText(this, "AirControl stopped.", Toast.LENGTH_SHORT).show()
         }
@@ -94,7 +95,21 @@ class MainActivity : AppCompatActivity() {
         if (::statusText.isInitialized) updateStatus()
     }
 
-    private fun showModeChooser() {\n        val current = prefs.getString(KEY_CONTROL_MODE, MODE_HAND) ?: MODE_HAND\n        AlertDialog.Builder(this)\n            .setTitle("Choose control mode")\n            .setMessage("Only one tracking mode runs at a time.")\n            .setSingleChoiceItems(arrayOf("Hand Control", "Eye Control"), if (current == MODE_EYE) 1 else 0) { dialog, which ->\n                prefs.edit().putString(KEY_CONTROL_MODE, if (which == 1) MODE_EYE else MODE_HAND).apply()\n                updateStatus()\n                dialog.dismiss()\n            }\n            .setPositiveButton("Continue", null)\n            .show()\n    }\n\n    private fun requestStart() {
+    private fun showModeChooser() {
+        val current = prefs.getString(KEY_CONTROL_MODE, MODE_HAND) ?: MODE_HAND
+        AlertDialog.Builder(this)
+            .setTitle("Choose control mode")
+            .setMessage("Only one tracking mode runs at a time.")
+            .setSingleChoiceItems(arrayOf("Hand Control", "Eye Control"), if (current == MODE_EYE) 1 else 0) { dialog, which ->
+                prefs.edit().putString(KEY_CONTROL_MODE, if (which == 1) MODE_EYE else MODE_HAND).apply()
+                updateStatus()
+                dialog.dismiss()
+            }
+            .setPositiveButton("Continue", null)
+            .show()
+    }
+
+    private fun requestStart() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             cameraPermission.launch(Manifest.permission.CAMERA)
             return
@@ -136,7 +151,9 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Why AirControl needs Accessibility")
                 .setMessage(
-                    "AirControl uses Android Accessibility only to send a tap at the visible cursor position when you close your fist after showing an open palm. It does not read screen text, inspect the content of other apps, record your screen, or send accessibility data to a server. Hand tracking is processed on this device.\n\nYou choose whether to enable this permission, and you can turn it off at any time in Android Settings."
+                    "AirControl uses Android Accessibility only to send a tap at the visible cursor position when you close your fist after showing an open palm. It does not read screen text, inspect the content of other apps, record your screen, or send accessibility data to a server. Hand tracking is processed on this device.
+
+You choose whether to enable this permission, and you can turn it off at any time in Android Settings."
                 )
                 .setNegativeButton("Not now", null)
                 .setPositiveButton("I understand — continue") { _, _ ->
@@ -177,7 +194,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.overlay_status).text = if (overlay) "Allowed" else "Required"
         findViewById<TextView>(R.id.click_status).text = if (accessibility) "Enabled" else "Required"
         statusText.text = when {
-            CameraGestureService.isRunning -> "HAND CONTROL IS ACTIVE"\n            EyeControlService.isRunning -> "EYE CONTROL IS ACTIVE"
+            CameraGestureService.isRunning -> "HAND CONTROL IS ACTIVE"
+            EyeControlService.isRunning -> "EYE CONTROL IS ACTIVE"
             camera && overlay && accessibility -> "ALL SET — READY TO START"
             else -> "COMPLETE SETUP TO GET STARTED"
         }
