@@ -1,11 +1,15 @@
 # AirControl
 
-Native Android air-mouse app. Move an on-screen Windows-style cursor with an open hand and close a fist to click. Cursor sensitivity is adjustable in the app.
+AirControl is a native Android hands-free cursor controller. An open palm moves the on-screen cursor; transitioning from an open palm to a fist performs a tap at the cursor.
+
+## Privacy
+Hand landmarks are processed locally on the device. Camera frames are not uploaded. The Accessibility Service is used only to dispatch a tap gesture and does not retrieve window content. See [the privacy policy](docs/privacy-policy.html).
 
 ## Build
-
-Open this repository in Android Studio or run the `Android Build` GitHub Actions workflow. The workflow downloads the MediaPipe Hand Landmarker model and builds a debug APK.
+The project targets Android 16 (API 36). The GitHub Actions workflow builds a debug APK and a release Android App Bundle (AAB). The release AAB must be signed with the developer's own upload key before it can be uploaded to Google Play.
 
 ## Permissions
-
-Camera, display over other apps, notifications, and Accessibility Service (for click gestures). Camera processing is local on-device; frames are not uploaded.
+- Camera: on-device hand tracking.
+- Display over other apps: floating cursor overlay.
+- Accessibility Service: perform a tap after the fist gesture; it does not read screen content.
+- Notifications: foreground tracking status on Android 13 and later.
