@@ -36,6 +36,9 @@ import kotlin.math.hypot
 /** Eye-only pipeline. Hand tracking is never started alongside this service. */
 class EyeControlService : LifecycleService() {
     companion object {
+        const val KEY_CALIBRATE = "calibrate_eye_center"
+        private const val KEY_CENTER_X = "eye_center_x"
+        private const val KEY_CENTER_Y = "eye_center_y"
         @Volatile var isRunning = false
             private set
         private const val CHANNEL = "aircontrol_eye_tracking"
@@ -163,6 +166,12 @@ class EyeControlService : LifecycleService() {
         var gy = ((left.second + right.second) * 0.5f - 0.5f) * 2.0f
         // Map a conservative central gaze range to the display; calibration/centering prevents edge jumps.
         val prefs = getSharedPreferences(CameraGestureService.PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_CALIBRATE, false)) {
+            prefs.edit().putFloat(KEY_CENTER_X, gx).putFloat(KEY_CENTER_Y, gy).putBoolean(KEY_CALIBRATE, false).apply()
+            smoothX = null; smoothY = null
+        }
+        gx -= prefs.getFloat(KEY_CENTER_X, 0f)
+        gy -= prefs.getFloat(KEY_CENTER_Y, 0f)
         val sensitivity = prefs.getInt(CameraGestureService.KEY_SENSITIVITY, 50).coerceIn(1, 100)
         val range = 0.72f - (sensitivity - 1) / 99f * 0.28f
         var nx = (0.5f + gx / range * 0.5f).coerceIn(0f, 1f)
