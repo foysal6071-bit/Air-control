@@ -153,9 +153,9 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Why AirControl needs Accessibility")
                 .setMessage(
-                    "AirControl uses Android Accessibility only to perform the control gestures you request: a tap after the hand fist gesture, or a tap after two deliberate blinks in Eye Control, plus a short scroll when you deliberately look at the top or bottom edge. It does not read screen text, inspect other app content, record your screen, or send accessibility data to a server. Camera tracking is processed on this device.
+                    """AirControl uses Android Accessibility only to perform the control gestures you request: a tap after the hand fist gesture, or a tap after two deliberate blinks in Eye Control, plus a short scroll when you deliberately look at the top or bottom edge. It does not read screen text, inspect other app content, record your screen, or send accessibility data to a server. Camera tracking is processed on this device.
 
-You choose whether to enable this permission, and you can turn it off at any time in Android Settings."
+You choose whether to enable this permission, and you can turn it off at any time in Android Settings."""
                 )
                 .setNegativeButton("Not now", null)
                 .setPositiveButton("I understand — continue") { _, _ ->
